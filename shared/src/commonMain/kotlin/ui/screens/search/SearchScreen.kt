@@ -72,6 +72,7 @@ fun SearchScreen(
             onNavigateToMovie = onNavigateToMovie,
             onNavigateToTvSeries = onNavigateToTvSeries,
             onNavigateToCelebrity = onNavigateToArtist,
+            modifier = Modifier.weight(1f),
         )
     }
 }

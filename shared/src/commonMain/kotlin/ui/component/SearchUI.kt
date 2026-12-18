@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -115,15 +116,15 @@ fun SearchResults(
     onNavigateToMovie: (Int) -> Unit,
     onNavigateToTvSeries: (Int) -> Unit,
     onNavigateToCelebrity: (Int) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val movies = remember(movieSearchData) { movieSearchData.take(MAX_SEARCH_RESULTS) }
     val tvSeries = remember(tvSeriesSearchData) { tvSeriesSearchData.take(MAX_SEARCH_RESULTS) }
     val celebrities = remember(celebritySearchData) { celebritySearchData.take(MAX_SEARCH_RESULTS) }
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
-            .heightIn(0.dp, 600.dp)
             .clip(RoundedCornerShape(bottomStart = 15.dp, bottomEnd = 15.dp))
             .background(color = MaterialTheme.colorScheme.surface),
     ) {
@@ -150,11 +151,21 @@ fun SearchResults(
         }
 
         when {
-            query.isBlank() -> SearchMessage(stringResource(Res.string.search_prompt))
-            !isLoading && currentItems.isEmpty() ->
-                SearchMessage(stringResource(Res.string.no_results_for, query))
+            query.isBlank() -> SearchMessage(
+                text = stringResource(Res.string.search_prompt),
+                modifier = Modifier.weight(1f),
+            )
 
-            else -> LazyColumn(modifier = Modifier.fillMaxWidth()) {
+            !isLoading && currentItems.isEmpty() -> SearchMessage(
+                text = stringResource(Res.string.no_results_for, query),
+                modifier = Modifier.weight(1f),
+            )
+
+            else -> LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+            ) {
                 when (currentFilter) {
                     SearchFilter.MOVIES -> items(items = movies, key = { it.id }) { item ->
                         SearchMovieItem(item = item, onNavigateToMovie = onNavigateToMovie)
@@ -176,15 +187,22 @@ fun SearchResults(
 private const val MAX_SEARCH_RESULTS = 10
 
 @Composable
-private fun SearchMessage(text: String) {
-    Text(
-        text = text,
-        modifier = Modifier
+private fun SearchMessage(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
             .fillMaxWidth()
             .padding(32.dp),
-        textAlign = TextAlign.Center,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = text,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 @Composable
