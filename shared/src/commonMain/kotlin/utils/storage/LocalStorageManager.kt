@@ -2,7 +2,6 @@ package utils.storage
 
 import com.russhwolf.settings.Settings
 import data.model.local.FavoriteItem
-import data.model.local.MediaType
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -29,29 +28,9 @@ class LocalStorageManager(
         try {
             val serializer = ListSerializer(FavoriteItem.serializer())
             json.decodeFromString(serializer, settings.getString(FAVORITES_KEY, "[]"))
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             emptyList()
         }
-    }
-
-    suspend fun addFavorite(favoriteItem: FavoriteItem) = withContext(dispatcher) {
-        val currentFavorites = getFavorites()
-        val updatedFavorites = if (!currentFavorites.any { it.id == favoriteItem.id && it.mediaType == favoriteItem.mediaType }) {
-            currentFavorites + favoriteItem
-        } else {
-            currentFavorites
-        }
-        saveFavorites(updatedFavorites)
-    }
-
-    suspend fun removeFavorite(id: Int, mediaType: MediaType) = withContext(dispatcher) {
-        val currentFavorites = getFavorites()
-        val updatedFavorites = currentFavorites.filterNot { it.id == id && it.mediaType == mediaType }
-        saveFavorites(updatedFavorites)
-    }
-
-    suspend fun isFavorite(id: Int, mediaType: MediaType): Boolean = withContext(dispatcher) {
-        getFavorites().any { it.id == id && it.mediaType == mediaType }
     }
 
     suspend fun getThemeMode(): String? = withContext(dispatcher) {

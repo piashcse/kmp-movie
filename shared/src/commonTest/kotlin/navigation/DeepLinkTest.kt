@@ -36,6 +36,29 @@ class DeepLinkTest {
     }
 
     @Test
+    fun `deep link to an existing detail route pops instead of duplicating`() {
+        val navigator = Navigator(NowPlayingMovie)
+        navigator.navigate(MovieDetail(11))
+        navigator.navigate(ArtistDetail(22))
+
+        navigator.openDeepLink(MovieDetail(11))
+
+        assertEquals(MovieDetail(11), navigator.currentRoute)
+        assertEquals(true, navigator.popBackStack())
+        assertEquals(NowPlayingMovie, navigator.currentRoute)
+    }
+
+    @Test
+    fun `unseen detail deep link pushes onto the stack`() {
+        val navigator = Navigator(NowPlayingMovie)
+
+        navigator.openDeepLink(MovieDetail(11))
+
+        assertEquals(MovieDetail(11), navigator.currentRoute)
+        assertEquals(true, navigator.canGoBack)
+    }
+
+    @Test
     fun `routes round trip through deep links`() {
         val routes = listOf(
             NowPlayingMovie,

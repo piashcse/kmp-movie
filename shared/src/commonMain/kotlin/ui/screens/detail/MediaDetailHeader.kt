@@ -138,7 +138,7 @@ fun MediaDetailHeader(
             }
 
             Text(
-                modifier = Modifier.padding(top = Spacing.lg),
+                modifier = Modifier.padding(top = Spacing.xl),
                 text = descriptionLabel,
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.titleMedium,

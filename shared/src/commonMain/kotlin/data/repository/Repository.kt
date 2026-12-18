@@ -1,6 +1,8 @@
 package data.repository
 
 import data.model.Genre
+import data.model.MovieItem
+import data.model.TvSeriesItem
 import data.remote.ApiService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -79,6 +81,9 @@ class Repository(
             }
         }
     }
-    fun getMoviesByGenre(genreId: Int, page: Int) = flowWithResults<data.model.MovieItem> { api.moviesByGenre(genreId, page) }
-    fun getTvSeriesByGenre(genreId: Int, page: Int) = flowWithResults<data.model.TvSeriesItem> { api.tvSeriesByGenre(genreId, page) }
+    fun getMoviesByGenre(genreId: Int, page: Int) =
+        flowWithResults<MovieItem> { api.moviesByGenre(genreId, page) }
+
+    fun getTvSeriesByGenre(genreId: Int, page: Int) =
+        flowWithResults<TvSeriesItem> { api.tvSeriesByGenre(genreId, page) }
 }

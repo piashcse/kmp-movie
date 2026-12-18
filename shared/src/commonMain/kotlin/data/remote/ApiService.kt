@@ -11,6 +11,7 @@ import data.model.movie_detail.MovieDetail
 import data.model.tv_detail.TvSeriesDetail
 import io.ktor.client.call.body
 import io.ktor.client.request.get
+import io.ktor.http.URLBuilder
 import io.ktor.http.encodedPath
 
 class ApiService {
@@ -19,73 +20,77 @@ class ApiService {
         const val DETAIL_APPEND_TO_RESPONSE =
             "credits,recommendations,videos,watch/providers"
     }
-    
-    // Helper function for paginated endpoints with reified
-    private suspend inline fun <reified T> getPaginated(
+
+    private suspend inline fun <reified T> request(
         path: String,
-        page: Int,
-        noinline additionalParams: ((io.ktor.http.URLBuilder) -> Unit)? = null
-    ): BaseModel<T> = apiClient.get {
-        url {
-            encodedPath = path
-            parameters.append("page", page.toString())
-            additionalParams?.invoke(this)
-        }
-    }.body()
-    
-    // Helper for single item endpoints with optional query parameters.
-    private suspend inline fun <reified T> getItem(
-        path: String,
-        noinline additionalParams: ((io.ktor.http.URLBuilder) -> Unit)? = null,
+        noinline configure: URLBuilder.() -> Unit = {},
     ): T = apiClient.get {
         url {
             encodedPath = path
-            additionalParams?.invoke(this)
+            configure()
         }
     }.body()
-    
-    // Helper function for search endpoints
+
+    private suspend inline fun <reified T> getPaginated(
+        path: String,
+        page: Int,
+        noinline configure: URLBuilder.() -> Unit = {},
+    ): BaseModel<T> = request(path) {
+        parameters.append("page", page.toString())
+        configure()
+    }
+
     private suspend inline fun <reified T> search(
         path: String,
-        query: String
-    ): BaseModel<T> = apiClient.get {
-        url {
-            encodedPath = path
-            parameters.append("query", query)
-        }
-    }.body()
-    
-    // Movie endpoints
-    suspend fun nowPlayingMovies(page: Int) = getPaginated<MovieItem>("movie/now_playing", page, null)
-    suspend fun popularMovies(page: Int) = getPaginated<MovieItem>("movie/popular", page, null)
-    suspend fun topRatedMovies(page: Int) = getPaginated<MovieItem>("movie/top_rated", page, null)
-    suspend fun upcomingMovies(page: Int) = getPaginated<MovieItem>("movie/upcoming", page, null)
-    suspend fun movieDetail(movieId: Int) = getItem<MovieDetail>("movie/$movieId") {
-        it.parameters.append("append_to_response", DETAIL_APPEND_TO_RESPONSE)
+        query: String,
+    ): BaseModel<T> = request(path) {
+        parameters.append("query", query)
     }
+
+    // Movie endpoints
+    suspend fun nowPlayingMovies(page: Int) = getPaginated<MovieItem>("movie/now_playing", page)
+    suspend fun popularMovies(page: Int) = getPaginated<MovieItem>("movie/popular", page)
+    suspend fun topRatedMovies(page: Int) = getPaginated<MovieItem>("movie/top_rated", page)
+    suspend fun upcomingMovies(page: Int) = getPaginated<MovieItem>("movie/upcoming", page)
+    suspend fun movieDetail(movieId: Int) = request<MovieDetail>("movie/$movieId") {
+        parameters.append("append_to_response", DETAIL_APPEND_TO_RESPONSE)
+    }
+
     suspend fun movieSearch(searchKey: String) = search<MovieItem>("search/movie", searchKey)
 
     // TV Series endpoints
-    suspend fun airingTodayTvSeries(page: Int) = getPaginated<TvSeriesItem>("tv/airing_today", page, null)
-    suspend fun onTheAirTvSeries(page: Int) = getPaginated<TvSeriesItem>("tv/on_the_air", page, null)
-    suspend fun popularTvSeries(page: Int) = getPaginated<TvSeriesItem>("tv/popular", page, null)
-    suspend fun topRatedTvSeries(page: Int) = getPaginated<TvSeriesItem>("tv/top_rated", page, null)
-    suspend fun tvSeriesDetail(seriesId: Int) = getItem<TvSeriesDetail>("tv/$seriesId") {
-        it.parameters.append("append_to_response", DETAIL_APPEND_TO_RESPONSE)
+    suspend fun airingTodayTvSeries(page: Int) = getPaginated<TvSeriesItem>("tv/airing_today", page)
+    suspend fun onTheAirTvSeries(page: Int) = getPaginated<TvSeriesItem>("tv/on_the_air", page)
+    suspend fun popularTvSeries(page: Int) = getPaginated<TvSeriesItem>("tv/popular", page)
+    suspend fun topRatedTvSeries(page: Int) = getPaginated<TvSeriesItem>("tv/top_rated", page)
+    suspend fun tvSeriesDetail(seriesId: Int) = request<TvSeriesDetail>("tv/$seriesId") {
+        parameters.append("append_to_response", DETAIL_APPEND_TO_RESPONSE)
     }
+
     suspend fun tvSeriesSearch(searchKey: String) = search<TvSeriesItem>("search/tv", searchKey)
 
     // Celebrity endpoints
-    suspend fun popularCelebrity(page: Int) = getPaginated<Celebrity>("person/popular", page, null)
-    suspend fun trendingCelebrity(page: Int) = getPaginated<Celebrity>("trending/person/week", page, null)
+    suspend fun popularCelebrity(page: Int) = getPaginated<Celebrity>("person/popular", page)
+    suspend fun trendingCelebrity(page: Int) = getPaginated<Celebrity>("trending/person/week", page)
     suspend fun celebritySearch(searchKey: String) = search<Celebrity>("search/person", searchKey)
-    suspend fun artistDetail(personId: Int) = getItem<ArtistDetail>("person/$personId") {
-        it.parameters.append("append_to_response", "combined_credits")
+    suspend fun artistDetail(personId: Int) = request<ArtistDetail>("person/$personId") {
+        parameters.append("append_to_response", "combined_credits")
     }
 
     // Genre endpoints
-    suspend fun movieGenres(): List<Genre> = apiClient.get { url { encodedPath = "genre/movie/list" } }.body<GenreResponse>().genres
-    suspend fun tvGenres(): List<Genre> = apiClient.get { url { encodedPath = "genre/tv/list" } }.body<GenreResponse>().genres
-    suspend fun moviesByGenre(genreId: Int, page: Int): BaseModel<MovieItem> = getPaginated<MovieItem>("discover/movie", page) { url -> url.parameters.append("with_genres", genreId.toString()) }
-    suspend fun tvSeriesByGenre(genreId: Int, page: Int): BaseModel<TvSeriesItem> = getPaginated<TvSeriesItem>("discover/tv", page) { url -> url.parameters.append("with_genres", genreId.toString()) }
+    suspend fun movieGenres(): List<Genre> =
+        request<GenreResponse>("genre/movie/list").genres
+
+    suspend fun tvGenres(): List<Genre> =
+        request<GenreResponse>("genre/tv/list").genres
+
+    suspend fun moviesByGenre(genreId: Int, page: Int) =
+        getPaginated<MovieItem>("discover/movie", page) {
+            parameters.append("with_genres", genreId.toString())
+        }
+
+    suspend fun tvSeriesByGenre(genreId: Int, page: Int) =
+        getPaginated<TvSeriesItem>("discover/tv", page) {
+            parameters.append("with_genres", genreId.toString())
+        }
 }

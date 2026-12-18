@@ -1,52 +1,25 @@
 package ui.screens.movie.detail
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
+import data.model.movie_detail.MovieDetail
 import data.repository.Repository
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.launch
-import utils.network.UiState
+import ui.screens.base.DetailViewModel
 
-class MovieDetailViewModel(private val repo: Repository) : ViewModel() {
-
-    private val _uiState = MutableStateFlow(MovieDetailUiState())
-    val uiState: StateFlow<MovieDetailUiState> get() = _uiState.asStateFlow()
-
-    private var fetchJob: Job? = null
-    private var currentMovieId: Int? = null
-
-    fun fetchMovieDetails(movieId: Int) {
-        if (currentMovieId == movieId && _uiState.value.movieDetail != null) return
-
-        currentMovieId = movieId
-        fetchJob?.cancel()
-        _uiState.value = MovieDetailUiState()
-        fetchJob = viewModelScope.launch {
-            repo.movieDetail(movieId).collect { result ->
-                _uiState.update { state ->
-                    when (result) {
-                        is UiState.Loading -> state.copy(isLoading = true)
-                        is UiState.Success -> {
-                            val detail = result.data
-                            state.copy(
-                                movieDetail = detail,
-                                recommendedMovies = detail.recommendations?.results.orEmpty(),
-                                movieCredit = detail.credits,
-                                isLoading = false,
-                            )
-                        }
-
-                        is UiState.Error -> state.copy(
-                            isLoading = false,
-                            errorMessage = result.exception.message,
-                        )
-                    }
-                }
-            }
-        }
-    }
+class MovieDetailViewModel(repo: Repository) : DetailViewModel<Int, MovieDetail, MovieDetailUiState>(
+    initialState = MovieDetailUiState(),
+    fetch = repo::movieDetail,
+    isLoaded = { it.movieDetail != null },
+    loadingState = { it.copy(isLoading = true) },
+    errorState = { state, message ->
+        state.copy(isLoading = false, errorMessage = message)
+    },
+    successState = { state, detail ->
+        state.copy(
+            movieDetail = detail,
+            recommendedMovies = detail.recommendations?.results.orEmpty(),
+            movieCredit = detail.credits,
+            isLoading = false,
+        )
+    },
+) {
+    fun fetchMovieDetails(movieId: Int) = load(movieId)
 }

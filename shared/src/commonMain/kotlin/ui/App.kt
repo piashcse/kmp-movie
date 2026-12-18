@@ -17,7 +17,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.PrimaryScrollableTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
@@ -36,6 +36,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationEventHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
@@ -151,44 +160,74 @@ fun App(
             val twoPane = windowAdaptiveInfo.windowSizeClass
                 .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
 
-            if (isDetailScreen && !twoPane) {
-                Crossfade(
-                    targetState = navigator.currentRoute,
-                    animationSpec = tween(300),
-                    label = "detail_transition",
-                ) { currentRoute ->
-                    DetailRoute(
-                        navigator = navigator,
-                        currentRoute = currentRoute,
-                        saveableStateHolder = saveableStateHolder,
-                    )
-                }
-            } else {
-                KMPNavigationSuiteScaffold(
-                    windowAdaptiveInfo = windowAdaptiveInfo,
-                    navigationSuiteItems = {
-                        currentItems.forEach { item ->
-                            item(
-                                selected = currentTopLevelRoute == item,
-                                onClick = { navigator.navigateToTopLevel(item) },
-                                icon = {
-                                    Icon(
-                                        imageVector = item.icon,
-                                        contentDescription = stringResource(item.titleRes),
-                                    )
-                                },
-                                label = { Text(text = stringResource(item.titleRes)) },
-                            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .onPreviewKeyEvent { event ->
+                        if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                        when {
+                            // Desktop and web have no system back button; Escape mirrors back.
+                            event.key == Key.Escape && navigator.canGoBack -> {
+                                navigator.popBackStack()
+                                true
+                            }
+
+                            // Match the browser/app search convention on desktop and web.
+                            event.key == Key.F &&
+                                (event.isCtrlPressed || event.isMetaPressed) -> {
+                                navigator.openDeepLink(Search)
+                                true
+                            }
+
+                            else -> false
                         }
                     },
-                ) {
-                    NavigationContent(
-                        showSplit = isDetailScreen && twoPane,
-                        navigator = navigator,
-                        activeRoute = currentTopLevelRoute,
-                        currentPage = currentPage,
-                        saveableStateHolder = saveableStateHolder,
-                    )
+            ) {
+                if (isDetailScreen && !twoPane) {
+                    Crossfade(
+                        targetState = navigator.currentRoute,
+                        animationSpec = tween(300),
+                        label = "detail_transition",
+                    ) { currentRoute ->
+                        DetailRoute(
+                            navigator = navigator,
+                            currentRoute = currentRoute,
+                            saveableStateHolder = saveableStateHolder,
+                        )
+                    }
+                } else {
+                    KMPNavigationSuiteScaffold(
+                        windowAdaptiveInfo = windowAdaptiveInfo,
+                        navigationSuiteItems = {
+                            currentItems.forEach { item ->
+                                item(
+                                    selected = currentTopLevelRoute == item,
+                                    onClick = { navigator.navigateToTopLevel(item) },
+                                    icon = {
+                                        Icon(
+                                            imageVector = item.icon,
+                                            contentDescription = stringResource(item.titleRes),
+                                        )
+                                    },
+                                    label = {
+                                        Text(
+                                            text = stringResource(item.titleRes),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    },
+                                )
+                            }
+                        },
+                    ) {
+                        NavigationContent(
+                            showSplit = isDetailScreen && twoPane,
+                            navigator = navigator,
+                            activeRoute = currentTopLevelRoute,
+                            currentPage = currentPage,
+                            saveableStateHolder = saveableStateHolder,
+                        )
+                    }
                 }
             }
         }
@@ -410,19 +449,21 @@ private fun TabScreen(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            PrimaryTabRow(selectedTabIndex = pagerState.currentPage) {
+            PrimaryScrollableTabRow(
+                selectedTabIndex = pagerState.currentPage,
+                edgePadding = 0.dp,
+            ) {
                 pageTabs.forEachIndexed { index, tab ->
                     Tab(
                         selected = pagerState.currentPage == index,
                         onClick = { coroutineScope.launch { pagerState.animateScrollToPage(index) } },
+                        selectedContentColor = MaterialTheme.colorScheme.primary,
+                        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                         text = {
                             Text(
-                                stringResource(tab.titleRes),
-                                color = if (pagerState.currentPage == index) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
+                                text = stringResource(tab.titleRes),
+                                maxLines = 1,
+                                softWrap = false,
                             )
                         },
                     )

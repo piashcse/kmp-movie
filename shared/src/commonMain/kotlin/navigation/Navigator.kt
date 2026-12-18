@@ -39,13 +39,6 @@ class Navigator(
         backStack.add(route)
     }
 
-    fun replace(route: Route) {
-        if (backStack.isNotEmpty()) {
-            backStack.removeLast()
-        }
-        backStack.add(route)
-    }
-
     fun navigateToTopLevel(route: TopLevelRoute) {
         val lastTopLevelIndex = backStack.indexOfLast { it is TopLevelRoute }
         if (lastTopLevelIndex >= 0) {
