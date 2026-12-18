@@ -31,6 +31,7 @@ import kmp_movie.composeapp.generated.resources.where_to_watch
 import org.jetbrains.compose.resources.stringResource
 import theme.Spacing
 import ui.component.ImageLoad
+import utils.openUriSafely
 
 /**
  * Streaming/rental/purchase providers for the detected region. Tapping a logo opens the TMDB
@@ -73,7 +74,7 @@ fun WatchProvidersSection(
                             enabled = link != null,
                             onClickLabel = provider.providerName,
                         ) {
-                            link?.let { runCatching { uriHandler.openUri(it) } }
+                            link?.let { uriHandler.openUriSafely(it) }
                         },
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {

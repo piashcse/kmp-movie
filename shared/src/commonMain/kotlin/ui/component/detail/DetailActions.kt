@@ -37,6 +37,7 @@ import kmp_movie.composeapp.generated.resources.watch_trailer
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import theme.Spacing
+import utils.openUriSafely
 import utils.rememberShareLauncher
 
 /**
@@ -69,7 +70,7 @@ private fun DetailActionButtons(
     ) {
         if (trailerUrl != null) {
             Button(
-                onClick = { runCatching { uriHandler.openUri(trailerUrl) } },
+                onClick = { uriHandler.openUriSafely(trailerUrl) },
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(horizontal = Spacing.md, vertical = Spacing.sm),
             ) {

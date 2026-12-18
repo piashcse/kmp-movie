@@ -82,6 +82,17 @@ fun Navigator.openDeepLink(route: Route) {
     if (currentRoute == route) return
     when (route) {
         is TopLevelRoute -> navigateToTopLevel(route)
-        else -> navigate(route)
+        else -> {
+            // Browser back/forward may return to a detail screen already in the stack.
+            // Pop back to it instead of pushing a duplicate entry.
+            val existingIndex = backStack.indexOf(route)
+            if (existingIndex >= 0) {
+                while (backStack.size > existingIndex + 1) {
+                    backStack.removeLast()
+                }
+            } else {
+                navigate(route)
+            }
+        }
     }
 }
