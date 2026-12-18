@@ -3,7 +3,6 @@ package data.model
 import kotlinx.serialization.Serializable
 
 @Serializable
-
 data class MovieItem(
     val adult: Boolean,
     val backdropPath: String?,

@@ -11,15 +11,15 @@ data class ArtistMovie(
     val genreIds: List<Int>?,
     val id: Int,
     val mediaType: String?,
-    val order: Int?,  // ✅ Made nullable
+    val order: Int?,
     val originalLanguage: String?,
-    val originalTitle: String?,  // ✅ Made nullable
+    val originalTitle: String?,
     val overview: String?,
     val popularity: Double?,
     val posterPath: String?,
-    val releaseDate: String?,  // ✅ Made nullable
-    val title: String?,  // ✅ Made nullable
-    val video: Boolean?,  // ✅ Made nullable
+    val releaseDate: String?,
+    val title: String?,
+    val video: Boolean?,
     val voteAverage: Double?,
-    val voteCount: Int?
+    val voteCount: Int?,
 )

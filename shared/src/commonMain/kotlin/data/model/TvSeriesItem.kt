@@ -1,6 +1,5 @@
 package data.model
 
-
 import kotlinx.serialization.Serializable
 
 @Serializable

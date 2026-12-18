@@ -16,20 +16,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import kmp_movie.composeapp.generated.resources.Res
 import kmp_movie.composeapp.generated.resources.theme_dark
-import kmp_movie.composeapp.generated.resources.theme_dark_short
 import kmp_movie.composeapp.generated.resources.theme_light
-import kmp_movie.composeapp.generated.resources.theme_light_short
 import kmp_movie.composeapp.generated.resources.theme_mode_toggle
 import kmp_movie.composeapp.generated.resources.theme_system
-import kmp_movie.composeapp.generated.resources.theme_system_short
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun ThemeModeToggle(
-    modifier: Modifier = Modifier,
-    showText: Boolean = false,
-) {
-    val themeMode = LocalThemeMode.current
+fun ThemeModeToggle(modifier: Modifier = Modifier) {
     val setThemeMode = LocalSetThemeMode.current
     var expanded by remember { mutableStateOf(false) }
 
@@ -48,38 +41,37 @@ fun ThemeModeToggle(
         expanded = expanded,
         onDismissRequest = { expanded = false },
     ) {
-        DropdownMenuItem(
-            text = { Text(stringResource(Res.string.theme_light)) },
+        ThemeOption(
+            label = stringResource(Res.string.theme_light),
             onClick = {
                 setThemeMode(ThemeMode.LIGHT)
                 expanded = false
             },
         )
-        DropdownMenuItem(
-            text = { Text(stringResource(Res.string.theme_dark)) },
+        ThemeOption(
+            label = stringResource(Res.string.theme_dark),
             onClick = {
                 setThemeMode(ThemeMode.DARK)
                 expanded = false
             },
         )
-        DropdownMenuItem(
-            text = { Text(stringResource(Res.string.theme_system)) },
+        ThemeOption(
+            label = stringResource(Res.string.theme_system),
             onClick = {
                 setThemeMode(ThemeMode.SYSTEM)
                 expanded = false
             },
         )
     }
+}
 
-    if (showText) {
-        Text(
-            text = when (themeMode) {
-                ThemeMode.LIGHT -> stringResource(Res.string.theme_light_short)
-                ThemeMode.DARK -> stringResource(Res.string.theme_dark_short)
-                ThemeMode.SYSTEM -> stringResource(Res.string.theme_system_short)
-            },
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-    }
+@Composable
+private fun ThemeOption(
+    label: String,
+    onClick: () -> Unit,
+) {
+    DropdownMenuItem(
+        text = { Text(label) },
+        onClick = onClick,
+    )
 }
